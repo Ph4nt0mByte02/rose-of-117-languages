@@ -123,15 +123,19 @@ export async function createLanguageTextAtlas(
     const h = item.cellHeight;
 
     ctx.save();
-    ctx.font = `500 ${fontSize}px ${item.lang.fontFamily}`;
+    ctx.font = `600 ${fontSize}px ${item.lang.fontFamily}`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
     ctx.direction = item.lang.rtl ? 'rtl' : 'ltr';
 
-    // Subtle soft outer crisp halo inside alpha to enhance delicate legibility
-    ctx.fillStyle = '#ffffff';
+    // Subtle crisp stroke + fill increases glyph coverage so the portrait reads vividly at all distances
     const centerX = x0 + w * 0.5;
     const centerY = y0 + h * 0.52;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1.5, 2.6 * scale);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.strokeText(item.lang.phrase, centerX, centerY);
+    ctx.fillStyle = '#ffffff';
     ctx.fillText(item.lang.phrase, centerX, centerY);
     ctx.restore();
 

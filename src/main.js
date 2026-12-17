@@ -11,8 +11,8 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 
 import { LANGUAGES } from "./rose/data/languages";
 import { createLanguageTextAtlas } from "./rose/graphics/textAtlas";
-import { buildRoseGeometryBuffers, PART_PETAL } from "./rose/graphics/roseGeometry";
-import { createRoseMaterial } from "./rose/graphics/roseShaders";
+import { buildPhotoGeometryBuffers, PART_PORTRAIT } from "./rose/graphics/photoGeometry";
+import { createRoseMaterial, createCoreMaterial } from "./rose/graphics/roseShaders";
 import { evaluateTimeline, sampleCameraCurve } from "./rose/graphics/timeline";
 import { updateUI, buildLog } from "./ui.js";
 
@@ -68,42 +68,36 @@ function phraseTexture(lang) {
   return { tex, aspect: c.width / H, textFrac: textW / c.width, textH: (fs * 1.25) / H };
 }
 
-// Builds a glowing phrase on a real word of `langIndex`, preferring petals near azimuth `wantAz` (rose-local).
-function makeSpot(metadata, roseGroup, langIndex, wantAz) {
+// Builds a glowing phrase on a real word of `langIndex`, preferring front portrait instances near target Y `wantY`.
+function makeSpot(metadata, roseGroup, langIndex, wantY) {
   const lang = LANGUAGES[langIndex];
   const pick = (strict) => {
     let best = null, bestScore = -Infinity;
     for (const m of metadata) {
       if (m.languageIndex !== langIndex) continue;
-      if (strict && m.partType !== PART_PETAL) continue;
+      if (strict && m.partType !== PART_PORTRAIT) continue;
       const p = m.bloomPos;
-      const rh = Math.hypot(p.x, p.z);
-      if (strict && (p.y < -0.1 || rh < 0.6)) continue;
-      let d = Math.abs(Math.atan2(p.z, p.x) - wantAz) % (Math.PI * 2);
-      if (d > Math.PI) d = Math.PI * 2 - d;
-      const score = rh * 0.8 + p.y * 0.3 - d * 0.7;
+      if (strict && p.z < 0.08) continue;
+      const dy = Math.abs(p.y - wantY);
+      const score = p.z * 2.0 - dy * 0.9 - Math.abs(p.x) * 0.25;
       if (score > bestScore) { bestScore = score; best = p; }
     }
     return best;
   };
-  const best = pick(true) || pick(false) || new THREE.Vector3(1, 0.5, 0);
-  const normal = new THREE.Vector3(best.x, 0, best.z);
-  if (normal.lengthSq() < 1e-6) normal.set(1, 0, 0);
-  normal.normalize();
-  normal.y = 0.45;
-  normal.normalize();
+  const best = pick(true) || pick(false) || new THREE.Vector3(0, 1.0, 0.3);
+  const normal = new THREE.Vector3(best.x * 0.22, 0.04, 1.0).normalize();
   const { tex, aspect, textFrac, textH } = phraseTexture(lang);
-  // text spans 0.5 units wide, unless it is short and would get too tall
-  let tw = 0.5;
+  // text spans 0.45 units wide, unless it is short and would get too tall
+  let tw = 0.45;
   const th = (tw / textFrac / aspect) * textH;
-  if (th > 0.15) tw *= 0.15 / th;
+  if (th > 0.14) tw *= 0.14 / th;
   const w = tw / textFrac, h = w / aspect;
-  const frame = tw / 0.43; // camera distance that fills ~70% of the width
+  const frame = tw / 0.42;
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(w, h),
     new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, color: new THREE.Color("#ffe3ec"), opacity: 0 }),
   );
-  mesh.position.copy(best).addScaledVector(normal, 0.05);
+  mesh.position.copy(best).addScaledVector(normal, 0.08);
   mesh.lookAt(mesh.position.clone().add(normal));
   mesh.renderOrder = 10;
   mesh.visible = false;
@@ -123,15 +117,15 @@ async function init() {
   const camera = new THREE.PerspectiveCamera(42, W / H, 0.02, 80);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: RENDER_MODE, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
   renderer.setSize(W, H, false);
   renderer.setClearColor(new THREE.Color("#030305"), 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.96;
+  renderer.toneMappingExposure = 1.14;
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(W, H), 0.24, 0.45, 0.62);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(W, H), 0.14, 0.35, 0.78);
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
 
@@ -139,7 +133,7 @@ async function init() {
   scene.add(roseGroup);
 
   const atlas = await createLanguageTextAtlas(renderer);
-  const data = buildRoseGeometryBuffers(atlas.entries);
+  const data = await buildPhotoGeometryBuffers(atlas.entries, "/subject_hq.png", "/subject_depth.png", "/subject_back_hq.png");
   const plane = new THREE.PlaneGeometry(1, 1);
   const mkGeom = (buf) => {
     const g = new THREE.InstancedBufferGeometry();
@@ -159,16 +153,22 @@ async function init() {
     set("aTiming", buf.timing, 2);
     return g;
   };
-  const material = createRoseMaterial(atlas.texture);
+  const material = createRoseMaterial(atlas.texture, data.photoTexture, data.backPhotoTexture, data.worldWidth, data.worldHeight);
+  const coreMaterial = createCoreMaterial(data.photoTexture, data.backPhotoTexture);
+  const coreMesh = new THREE.Mesh(data.coreGeometry, coreMaterial);
+  coreMesh.frustumCulled = false;
+  coreMesh.renderOrder = -1;
+
   const baseMesh = new THREE.Mesh(mkGeom(data.base), material);
   const petalMesh = new THREE.Mesh(mkGeom(data.petals), material);
   baseMesh.frustumCulled = petalMesh.frustumCulled = false;
   baseMesh.renderOrder = 0;
   petalMesh.renderOrder = 1;
-  roseGroup.add(baseMesh, petalMesh);
+  roseGroup.add(coreMesh, baseMesh, petalMesh);
 
+  const spotHeights = [2.4, 1.3, 0.2, -0.9, -2.1];
   const spots = SPOT_LANGS.map((name, i) => {
-    const s = makeSpot(data.metadata, roseGroup, LANGUAGES.findIndex((l) => l.name === name), 0.9 + i * 1.25);
+    const s = makeSpot(data.metadata, roseGroup, LANGUAGES.findIndex((l) => l.name === name), spotHeights[i % spotHeights.length]);
     s.start = SPOT_START + i * SPOT_DUR;
     return s;
   });
@@ -180,8 +180,8 @@ async function init() {
   let lastT = null;
 
   const setFov = (fov) => { if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } };
-  const fovAt = (t) => 30 + 12 * smooth(6.0, 9.0, t) - 8 * smooth(SPOT_END, SPOT_END + 2.5, t) + (FULL ? 4 : 0);
-  const roseRotAt = (t) => (t >= 16.5 ? (t - 16.5) * 0.068 : Math.sin(t * 0.25) * 0.03);
+  const fovAt = (t) => 36 + 6 * smooth(6.0, 9.0, t) - 4 * smooth(SPOT_END, SPOT_END + 2.5, t) + (FULL ? 4 : 0);
+  const roseRotAt = (t) => Math.sin(t * 0.28) * 0.14;
 
   function setUniforms(t, snap) {
     const u = material.uniforms;
@@ -190,6 +190,7 @@ async function init() {
     u.uStemProgress.value = snap.stemProgress;
     u.uBloomProgress.value = snap.bloomProgress;
     u.uMacroDim.value = snap.macroDim;
+    coreMaterial.uniforms.uBloomProgress.value = snap.bloomProgress;
   }
 
   // ---- the scripted reel (also used frame by frame for the MP4 export)
@@ -339,12 +340,11 @@ async function init() {
   function focusLanguage(langIndex) {
     if (mode !== "explore") enterExplore();
     if (focus) focus.mesh.visible = false;
-    // choose a word on the side of the rose currently facing the camera, for a short flight
-    const local = roseGroup.worldToLocal(camera.position.clone());
-    const wantAz = Math.atan2(local.z, local.x);
-    const key = `${langIndex}:${Math.round(wantAz * 2)}`;
+    // choose a word near the current camera height for a smooth flight
+    const wantY = clamp01((controls.target.y + 3.6) / 7.2) * 5.0 - 2.2;
+    const key = `${langIndex}:${Math.round(wantY * 2)}`;
     let s = searchCache.get(key);
-    if (!s) { s = makeSpot(data.metadata, roseGroup, langIndex, wantAz); searchCache.set(key, s); }
+    if (!s) { s = makeSpot(data.metadata, roseGroup, langIndex, wantY); searchCache.set(key, s); }
     focus = s;
     s.mesh.visible = true;
     s.mesh.material.opacity = 0;

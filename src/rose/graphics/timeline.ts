@@ -38,34 +38,34 @@ interface CameraKeyframe {
 }
 
 const CAMERA_KEYFRAMES: CameraKeyframe[] = [
-  // Act 1: bud (00:00 -> 00:04) - centered frontal establishing shot slowly creeping closer
-  { time: 0.0, pos: new THREE.Vector3(0.0, 0.75, 8.6), target: new THREE.Vector3(0.0, 0.58, 0.0) },
-  { time: 2.2, pos: new THREE.Vector3(0.18, 0.85, 6.4), target: new THREE.Vector3(0.0, 0.55, 0.0) },
-  { time: 3.8, pos: new THREE.Vector3(0.75, 1.35, 5.8), target: new THREE.Vector3(0.0, -0.25, 0.0) },
+  // Act 1: gather (00:00 -> 00:04) - centered frontal establishing shot as cosmic phrases converge
+  { time: 0.0, pos: new THREE.Vector3(0.0, 0.2, 12.2), target: new THREE.Vector3(0.0, 0.0, 0.0) },
+  { time: 2.2, pos: new THREE.Vector3(0.45, -0.3, 10.6), target: new THREE.Vector3(0.0, -0.1, 0.0) },
+  { time: 3.8, pos: new THREE.Vector3(1.1, -1.5, 8.2), target: new THREE.Vector3(0.0, -1.4, 0.0) },
 
-  // Act 2: stem (00:03 -> 00:05.5) - cranes upward into rising high 3/4 orbital sweep showing stem + leaves cleanly
-  { time: 5.5, pos: new THREE.Vector3(2.85, 4.15, 6.15), target: new THREE.Vector3(0.0, -0.35, 0.0) },
+  // Act 2: sculpt (00:03.8 -> 00:06.5) - graceful rise from boots & legs up toward torso
+  { time: 5.5, pos: new THREE.Vector3(1.85, 0.25, 7.6), target: new THREE.Vector3(0.0, 0.1, 0.0) },
 
-  // Act 3a: bloom unfurling (00:05.5 -> 00:09) - elevated 3/4 overhead angle framing the entire petal-by-petal cascade cleanly
-  { time: 8.8, pos: new THREE.Vector3(1.85, 5.25, 4.55), target: new THREE.Vector3(0.0, 0.18, 0.0) },
+  // Act 3a: reveal (00:06.5 -> 00:09.5) - 3/4 portrait showcase as true colors bloom
+  { time: 8.8, pos: new THREE.Vector3(1.65, 1.65, 6.2), target: new THREE.Vector3(0.0, 1.45, 0.0) },
 
-  // Act 3b: top-down dive into swirling crimson-pink vortex (00:09 -> 00:10.5)
-  { time: 10.3, pos: new THREE.Vector3(-0.28, 3.35, 1.15), target: new THREE.Vector3(0.0, 0.38, 0.0) },
+  // Act 3b: intimate close-up gliding across the face & upper knit sweater
+  { time: 10.6, pos: new THREE.Vector3(-0.35, 2.75, 2.45), target: new THREE.Vector3(0.0, 2.65, 0.22) },
 
-  // Act 3c: ultra-macro typography showcase gliding across curved petals (00:10.5 -> 00:14.5)
-  { time: 12.2, pos: new THREE.Vector3(-1.45, 1.78, 1.85), target: new THREE.Vector3(0.05, 0.55, 0.15) },
-  { time: 14.3, pos: new THREE.Vector3(0.95, 1.32, 2.15), target: new THREE.Vector3(0.22, 0.58, 0.22) },
+  // Act 3c: macro typography pass sweeping past face, shoulders, and hands
+  { time: 12.6, pos: new THREE.Vector3(0.65, 1.65, 2.85), target: new THREE.Vector3(0.0, 1.55, 0.25) },
+  { time: 14.5, pos: new THREE.Vector3(-0.85, 0.45, 3.15), target: new THREE.Vector3(-0.1, 0.35, 0.22) },
 
-  // Act 3d: underside & calyx reveal (00:14.5 -> 00:17.5)
-  { time: 15.8, pos: new THREE.Vector3(2.45, -0.85, 3.55), target: new THREE.Vector3(0.0, -0.15, 0.0) },
-  { time: 17.5, pos: new THREE.Vector3(3.65, 0.95, 4.15), target: new THREE.Vector3(0.0, -0.45, 0.0) },
+  // Act 3d: dramatic 3/4 sculptural angle showing depth relief
+  { time: 16.5, pos: new THREE.Vector3(-2.6, -0.25, 7.4), target: new THREE.Vector3(0.0, -0.1, 0.0) },
+  { time: 18.5, pos: new THREE.Vector3(2.2, 0.55, 8.8), target: new THREE.Vector3(0.0, 0.0, 0.0) },
 
-  // Act 3e: regal hero orbit from high 3/4 to elevated frontal botanical portrait (00:17.5 -> 00:23.5)
-  { time: 20.4, pos: new THREE.Vector3(2.45, 3.15, 7.25), target: new THREE.Vector3(0.0, -0.65, 0.0) },
-  { time: 23.2, pos: new THREE.Vector3(-0.32, 2.55, 9.15), target: new THREE.Vector3(0.0, -0.85, 0.0) },
+  // Act 3e: regal frontal hero portrait settle
+  { time: 21.0, pos: new THREE.Vector3(0.8, 0.2, 10.4), target: new THREE.Vector3(0.0, -0.05, 0.0) },
+  { time: 23.2, pos: new THREE.Vector3(-0.25, 0.15, 11.2), target: new THREE.Vector3(0.0, -0.1, 0.0) },
 
-  // Act 4: quote settle — elevated 3/4 hero portrait revealing the swirling spiral rose cup, both arched leaves & stem cleanly above quote
-  { time: 25.0, pos: new THREE.Vector3(0.0, 2.45, 9.95), target: new THREE.Vector3(0.0, -0.95, 0.0) },
+  // Act 4: quote settle — full-body portrait framed cleanly above the quote
+  { time: 25.0, pos: new THREE.Vector3(0.0, 0.1, 11.6), target: new THREE.Vector3(0.0, -0.15, 0.0) },
 ];
 
 const posCurve = new THREE.CatmullRomCurve3(

@@ -17,16 +17,16 @@ export function buildLog(spots, spotStart, spotDur, finalAt) {
     const t = t0 + ((t1 - t0) * i) / LANGUAGES.length;
     L.push([t, `<span class="ok">+</span> ${esc(pad(l.name.toLowerCase(), 16))} <span class="n">${esc(l.phrase)}</span>`]);
   });
-  L.push([3.0, `<span class="k">stem</span>  growing 1,236 words downward`]);
-  L.push([5.5, `<span class="k">bloom</span> unfurling 19,200 petal words`]);
-  L.push([8.0, `<span class="d">▸</span> petals open · outer → inner`]);
-  L.push([10.5, `<span class="d">▸</span> macro pass · depth focus on`]);
-  L.push([14.5, `<span class="d">▸</span> underside · sepals + calyx`]);
-  L.push([17.0, `<span class="d">▸</span> orbit · hero portrait`]);
+  L.push([3.0, `<span class="k">sculpt</span> weaving 4,800 silhouette &amp; depth words`]);
+  L.push([5.5, `<span class="k">reveal</span> illuminating 17,386 portrait phrases`]);
+  L.push([8.0, `<span class="d">▸</span> 3D relief normals · true color bloom`]);
+  L.push([10.5, `<span class="d">▸</span> macro pass · portrait typography`]);
+  L.push([14.5, `<span class="d">▸</span> depth orbit · sculptural volume`]);
+  L.push([17.0, `<span class="d">▸</span> hero settle · full silhouette`]);
   spots.forEach((s, i) => {
     L.push([spotStart + i * spotDur, `<span class="k">read</span>  ${esc(pad(s.name.toLowerCase(), 10))} → <span class="n">${esc(s.phrase)}</span>`]);
   });
-  L.push([finalAt, `<span class="ok">✓</span> 22,186 phrases · 117 languages · 1 rose`]);
+  L.push([finalAt, `<span class="ok">✓</span> 22,186 phrases · 117 languages · 1 portrait`]);
   L.push([finalAt + 0.9, `<span class="k">love</span>  no translation needed`]);
   LOG = L.sort((a, b) => a[0] - b[0]);
 }
